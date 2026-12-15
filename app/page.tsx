@@ -240,7 +240,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
 
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>{trades.length} kèo đang mở</span>
+            <span>{filteredTrades.length} kèo đang mở</span>
           </div>
 
           <div className="flex items-center gap-3">
