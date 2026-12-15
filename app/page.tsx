@@ -235,7 +235,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
       >
         {[
           {
-            name: "Leopard",
+            name: "Trái Kitsune",
             pos: "top-20 -left-3",
             size: "lg",
             rotate: "-14deg",
@@ -243,7 +243,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
             delay: "0s",
           },
           {
-            name: "Dragon",
+            name: "Trái Dragon",
             pos: "top-36 -right-3",
             size: "lg",
             rotate: "16deg",
@@ -251,7 +251,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
             delay: "1.5s",
           },
           {
-            name: "Dough",
+            name: "Trái Dough",
             pos: "bottom-24 left-4",
             size: "md",
             rotate: "12deg",
@@ -259,7 +259,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
             delay: "2.5s",
           },
           {
-            name: "Buddha",
+            name: "Trái Buddha",
             pos: "bottom-12 right-6",
             size: "md",
             rotate: "-12deg",
