@@ -65,7 +65,22 @@ function readVerifiedDiscordCookie(): VerifiedDiscord | null {
     return null;
   }
 }
-
+function getBloxFruitRarityCard(rarity?: string) {
+  switch (rarity) {
+    case "Mythical":
+      return "border-rose-500/70 bg-gradient-to-br from-rose-950/75 via-red-950/40 to-slate-900 shadow-[0_0_16px_rgba(244,63,94,0.22)]";
+    case "Legendary":
+      return "border-fuchsia-500/70 bg-gradient-to-br from-fuchsia-950/70 via-purple-950/40 to-slate-900 shadow-[0_0_14px_rgba(217,70,239,0.18)]";
+    case "Rare":
+      return "border-sky-400/70 bg-gradient-to-br from-sky-950/65 to-slate-900";
+    case "Uncommon":
+      return "border-emerald-400/70 bg-gradient-to-br from-emerald-950/65 to-slate-900";
+    case "Gamepass":
+      return "border-amber-400/80 bg-gradient-to-br from-amber-950/75 via-yellow-950/40 to-slate-900 shadow-[0_0_16px_rgba(251,191,36,0.22)]";
+    default:
+      return "border-slate-700/80 bg-slate-900/85";
+  }
+}
 export default function Home() {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [loading, setLoading] = useState(true);
@@ -208,7 +223,11 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
   });
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
+    <div className="min-h-screen bg-[#050c1d] text-white">
+      <div className="pointer-events-none fixed inset-0 overflow-hidden">
+  <div className="-top-32 -left-24 absolute h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
+  <div className="right-0 bottom-0 absolute h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
+</div>
       {/* Header */}
       <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
@@ -332,12 +351,12 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
             {/* Bàn Trade 4 ô Offering <-> 4 ô Wanting */}
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
               {/* Cột Offering */}
-              <div className="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/25 space-y-3">
+              <div className="p-4 rounded-2xl bg-cyan-950/25 border border-cyan-500/35">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                  <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
                     Tôi có ({offeringItems.length}/4)
                   </span>
-                  <span className="text-xs font-semibold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">
+                  <span className="text-xs font-semibold text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded-full">
                     Tổng Value: ~{calculateTotalValue(offeringItems)}
                   </span>
                 </div>
@@ -350,7 +369,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
                       return (
                         <div
                           key={slotIdx}
-                          className="relative flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-700/90"
+className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFruitRarityCard(meta?.rarity)}`}
                         >
                           <FruitIcon item={meta} size="sm" />
                           <div className="min-w-0 pr-4">
@@ -397,8 +416,9 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
                   setOfferingItems([...wantingItems]);
                   setWantingItems(temp);
                 }}
-                className="mx-auto w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer"
-              >
+                className="mx-auto w-10 h-10 rounded-full bg-slate-800/90 text-slate-300 flex items-center justify-center border border-slate-700 hover:border-cyan-400/70 hover:text-cyan-300 transition-all active:rotate-180 duration-300"
+      >
+              
                 ⇄
               </button>
 
@@ -421,7 +441,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
                       return (
                         <div
                           key={slotIdx}
-                          className="relative flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-700/90"
+           className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFruitRarityCard(meta?.rarity)}`}
                         >
                           <FruitIcon item={meta} size="sm" />
                           <div className="min-w-0 pr-4">
