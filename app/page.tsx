@@ -235,36 +235,36 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
       >
         {[
           {
-            name: "Trái Kitsune",
-            pos: "top-20 -left-3",
-            size: "lg",
-            rotate: "-14deg",
-            opacity: "opacity-[0.20]",
-            delay: "0s",
+         name: "Trái Kitsune",
+    pos: "top-16 left-6",
+    rotate: "-14deg",
+    opacity: "opacity-[0.18]",
+    scale: "scale-[2.5]",
+    delay: "0s",
           },
           {
-            name: "Trái Dragon",
-            pos: "top-36 -right-3",
-            size: "lg",
-            rotate: "16deg",
-            opacity: "opacity-[0.20]",
-            delay: "1.5s",
+          name: "Trái Dragon",
+    pos: "top-28 right-6",
+    rotate: "16deg",
+    opacity: "opacity-[0.18]",
+    scale: "scale-[2.5]",
+    delay: "1.5s",
           },
           {
-            name: "Trái Dough",
-            pos: "bottom-24 left-4",
-            size: "md",
-            rotate: "12deg",
-            opacity: "opacity-[0.20]",
-            delay: "2.5s",
+         name: "Trái Mochi",
+    pos: "bottom-20 left-8",
+    rotate: "12deg",
+    opacity: "opacity-[0.15]",
+    scale: "scale-[2.2]",
+    delay: "2.5s",
           },
           {
-            name: "Trái Buddha",
-            pos: "bottom-12 right-6",
-            size: "md",
-            rotate: "-12deg",
-            opacity: "opacity-[0.20]",
-            delay: "3.5s",
+       name: "Trái Buddha",
+    pos: "bottom-12 right-8",
+    rotate: "-12deg",
+    opacity: "opacity-[0.15]",
+    scale: "scale-[2.2]",
+    delay: "3.5s",
           },
         ].map((deco, idx) => {
           const meta = getItemMeta(deco.name);
@@ -272,6 +272,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
             <div
   key={`${deco.name}-${idx}`}
   style={
+
     {
       "--fruit-rotate": deco.rotate,
       animationDelay: deco.delay,
