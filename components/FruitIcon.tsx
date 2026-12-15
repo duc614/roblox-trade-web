@@ -1,6 +1,42 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { TradeItem } from "../data/items";
+
+function buildCandidates(rawImage?: string): string[] {
+  if (!rawImage) return [];
+
+  const trimmed = rawImage.trim();
+  const list: string[] = [];
+
+  const pushUnique = (url: string) => {
+    if (url && !list.includes(url)) {
+      list.push(url);
+    }
+  };
+
+  // Chuẩn hóa đường dẫn bắt đầu bằng /
+  const normalized = trimmed.startsWith("/") || trimmed.startsWith("http")
+    ? trimmed
+    : `/fruits/${trimmed}`;
+
+  pushUnique(normalized);
+  pushUnique(encodeURI(normalized));
+
+  // Thử đổi qua lại giữa .jpg và .png
+  const swapExt = (path: string) => {
+    if (/\.jpg$/i.test(path)) return path.replace(/\.jpg$/i, ".png");
+    if (/\.png$/i.test(path)) return path.replace(/\.png$/i, ".jpg");
+    return null;
+  };
+
+  const alt1 = swapExt(normalized);
+  if (alt1) {
+    pushUnique(alt1);
+    pushUnique(encodeURI(alt1));
+  }
+
+  return list;
+}
 
 export default function FruitIcon({
   item,
@@ -9,9 +45,12 @@ export default function FruitIcon({
   item: TradeItem;
   size?: "sm" | "md" | "lg" | "decor";
 }) {
-  const [imgError, setImgError] = useState(false);
-  const [transparentSrc, setTransparentSrc] = useState<string | null>(null);
-  const triedAltExtRef = useRef(false);
+  const candidates = useMemo(() => buildCandidates(item.image), [item.image]);
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    setIdx(0);
+  }, [item.name, item.image]);
 
   const isDecor = size === "decor";
 
@@ -23,59 +62,7 @@ export default function FruitIcon({
     ? "w-14 h-14 text-2xl"
     : "w-11 h-11 text-xl";
 
-  useEffect(() => {
-    if (!item.image) return;
-    triedAltExtRef.current = false;
-    setImgError(false);
-    setTransparentSrc(null);
-
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-
-    const processImage = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return;
-
-      ctx.drawImage(img, 0, 0);
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-
-      // Tự động biến các điểm màu trắng tinh (nền JPG) thành trong suốt
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        if (r > 240 && g > 240 && b > 240) {
-          data[i + 3] = 0;
-        }
-      }
-
-      ctx.putImageData(imageData, 0, 0);
-      setTransparentSrc(canvas.toDataURL("image/png"));
-    };
-
-    img.onload = processImage;
-    img.onerror = () => {
-      // Tự động thử đuôi còn lại (.png <-> .jpg) nếu không tìm thấy file gốc
-      if (!triedAltExtRef.current) {
-        triedAltExtRef.current = true;
-        if (item.image.endsWith(".png")) {
-          img.src = item.image.replace(".png", ".jpg");
-          return;
-        }
-        if (item.image.endsWith(".jpg")) {
-          img.src = item.image.replace(".jpg", ".png");
-          return;
-        }
-      }
-      setImgError(true);
-    };
-
-    img.src = item.image;
-  }, [item.image]);
+  const currentSrc = candidates[idx];
 
   return (
     <div
@@ -85,11 +72,19 @@ export default function FruitIcon({
           : `${sizeClass} rounded-xl bg-slate-800/90 border border-slate-700/80 flex items-center justify-center shrink-0 overflow-hidden shadow-inner`
       }
     >
-      {transparentSrc && !imgError ? (
+      {currentSrc ? (
         <img
-          src={transparentSrc}
+          src={currentSrc}
           alt={item.name}
-          className={isDecor ? "w-full h-full object-contain drop-shadow-2xl" : "w-full h-full object-contain p-1"}
+          loading="lazy"
+          onError={() => {
+            setIdx((prev) => prev + 1);
+          }}
+          className={
+            isDecor
+              ? "w-full h-full object-contain drop-shadow-2xl"
+              : "w-full h-full object-cover rounded-lg"
+          }
         />
       ) : (
         <span>{item.emoji}</span>
