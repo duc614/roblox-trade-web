@@ -1,13 +1,14 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 
 interface RobloxProfile {
-  found: boolean;
-  id?: number;
   username?: string;
   displayName?: string;
   avatarUrl?: string;
-  profileUrl?: string;
+  avatar?: string;
+  imageUrl?: string;
+  userId?: number | string;
+  id?: number | string;
 }
 
 export default function RobloxUserBadge({
@@ -20,54 +21,57 @@ export default function RobloxUserBadge({
   onCopy: () => void;
 }) {
   const [profile, setProfile] = useState<RobloxProfile | null>(null);
+  const [avatarError, setAvatarError] = useState(false);
 
   useEffect(() => {
-    let active = true;
-    fetch(`/api/roblox-user?username=${encodeURIComponent(username)}`)
-      .then((res) => res.json())
+    const cleanName = username.trim();
+    if (!cleanName) return;
+
+    let cancelled = false;
+    setAvatarError(false);
+
+    fetch(`/api/roblox-user?username=${encodeURIComponent(cleanName)}`)
+      .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (active) setProfile(data);
+        if (!cancelled && data) {
+          setProfile(data);
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!cancelled) setProfile(null);
+      });
+
     return () => {
-      active = false;
+      cancelled = true;
     };
   }, [username]);
 
-  const profileLink =
-    profile?.found && profile.profileUrl
-      ? profile.profileUrl
-      : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(username)}`;
+  const avatarSrc =
+    profile?.avatarUrl || profile?.avatar || profile?.imageUrl || "";
+  const userId = profile?.userId || profile?.id;
+  const displayName = profile?.displayName || username;
+  const profileHref = userId
+    ? `https://www.roblox.com/users/${userId}/profile`
+    : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(username)}`;
 
   return (
-    <div className="flex items-center justify-between gap-2">
+    <div className="flex items-center justify-between gap-3">
       <div className="flex items-center gap-3 min-w-0">
-        {profile?.avatarUrl ? (
-          <img
-            src={profile.avatarUrl}
-            alt={username}
-            className="w-10 h-10 rounded-full bg-slate-800 border border-emerald-500/40 object-cover shrink-0"
-          />
-        ) : (
-          <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-bold text-emerald-400 shrink-0">
-            {username?.charAt(0).toUpperCase()}
-          </div>
-        )}
+        <div className="w-10 h-10 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 overflow-hidden text-sm font-bold text-slate-200">
+          {avatarSrc && !avatarError ? (
+            <img
+              src={avatarSrc}
+              alt={displayName}
+              onError={() => setAvatarError(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span>{(username.trim()[0] || "?").toUpperCase()}</span>
+          )}
+        </div>
 
         <div className="min-w-0">
-          <div className="flex items-center gap-1.5">
-            <p className="text-sm font-bold text-white truncate">
-              {profile?.displayName || username}
-            </p>
-            {profile?.found && (
-              <span
-                title="Đã xác minh tài khoản Roblox"
-                className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-semibold shrink-0"
-              >
-                ✓ Real
-              </span>
-            )}
-          </div>
+          <p className="text-sm font-bold text-white truncate">{displayName}</p>
           <p className="text-xs text-slate-400 truncate">@{username}</p>
         </div>
       </div>
@@ -76,13 +80,13 @@ export default function RobloxUserBadge({
         <button
           type="button"
           onClick={onCopy}
-          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer"
+          className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer"
         >
-          {copied ? "✓ Đã chép" : "Copy tên"}
+          {copied ? "Đã chép" : "Copy tên"}
         </button>
 
         <a
-          href={profileLink}
+          href={profileHref}
           target="_blank"
           rel="noopener noreferrer"
           className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition"

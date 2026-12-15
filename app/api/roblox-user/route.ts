@@ -29,9 +29,9 @@ export async function GET(request: Request) {
 
     // 2. Lấy ảnh Avatar Headshot từ User ID
     const thumbRes = await fetch(
-      `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=true`,
-      { next: { revalidate: 3600 } }
-    );
+    `https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=${user.id}&size=150x150&format=Png&isCircular=false`,
+    { next: { revalidate: 3600 } }
+  );
     const thumbData = await thumbRes.json();
     const avatarUrl = thumbData?.data?.[0]?.imageUrl || null;
 
