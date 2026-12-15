@@ -16,6 +16,8 @@ interface Trade {
   offering: string;
   wanting: string;
   note: string;
+  discord_verified?: boolean;
+  discord_username?: string | null;
 }
 
 const MAX_SLOTS = 4;
@@ -25,6 +27,29 @@ type VerifiedDiscord = {
   globalName: string;
   avatarUrl: string | null;
 };
+
+function DiscordVerifiedBadge({ username }: { username?: string | null }) {
+  return (
+    <span
+      title={username ? `Đã xác minh Discord (@${username})` : "Đã xác minh Discord"}
+      className="inline-flex items-center gap-1 rounded-full bg-sky-500/15 border border-sky-400/40 px-2 py-0.5 text-[11px] font-semibold text-sky-300 shrink-0"
+    >
+      <svg
+        className="w-3.5 h-3.5 text-sky-400 shrink-0"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path
+          fillRule="evenodd"
+          d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
+          clipRule="evenodd"
+        />
+      </svg>
+      <span>{username ? `@${username}` : "Đã xác minh"}</span>
+    </span>
+  );
+}
 
 function readVerifiedDiscordCookie(): VerifiedDiscord | null {
   if (typeof document === "undefined") return null;
@@ -47,7 +72,7 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [rarityFilter, setRarityFilter] = useState<string>("ALL");
   const [copiedId, setCopiedId] = useState<number | null>(null);
-const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
+  const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
 
   useEffect(() => {
     setVerifiedDiscord(readVerifiedDiscordCookie());
@@ -57,6 +82,7 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
       window.history.replaceState({}, "", window.location.pathname);
     }
   }, []);
+
   // Danh sách vật phẩm tối đa 4 món mỗi bên
   const [username, setUsername] = useState("");
   const [offeringItems, setOfferingItems] = useState<string[]>(["Trái Kitsune"]);
@@ -119,6 +145,8 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
         offering: offeringItems.join(", "),
         wanting: wantingItems.join(", "),
         note: note.trim() || "Không có ghi chú",
+        discord_verified: Boolean(verifiedDiscord),
+        discord_username: verifiedDiscord?.username ?? null,
       },
     ]);
     setSubmitting(false);
@@ -169,7 +197,6 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
       <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <svg
                 className="w-6 h-6 text-slate-950"
@@ -199,9 +226,10 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{trades.length} kèo đang mở</span>
           </div>
-        <div className="flex items-center gap-3">
+
+          <div className="flex items-center gap-3">
             {verifiedDiscord ? (
-              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-200">
+              <div className="flex items-center gap-2 rounded-lg border border-sky-400/40 bg-sky-950/40 px-3 py-1.5 text-xs text-sky-200">
                 {verifiedDiscord.avatarUrl && (
                   <img
                     src={verifiedDiscord.avatarUrl}
@@ -209,9 +237,7 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
                     className="h-5 w-5 rounded-full object-cover"
                   />
                 )}
-                <span>
-                  Đã xác minh Discord: <strong>@{verifiedDiscord.username}</strong>
-                </span>
+                <DiscordVerifiedBadge username={verifiedDiscord.username} />
                 <button
                   type="button"
                   onClick={() => {
@@ -251,9 +277,14 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
           <form onSubmit={handlePostTrade} className="space-y-5">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
-                  Tên Roblox của bạn *
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                    Tên Roblox của bạn *
+                  </label>
+                  {verifiedDiscord && (
+                    <DiscordVerifiedBadge username={verifiedDiscord.username} />
+                  )}
+                </div>
                 <input
                   type="text"
                   placeholder="VD: NguyenVanA_RBX"
@@ -261,6 +292,11 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
                   onChange={(e) => setUsername(e.target.value)}
                   className="w-full px-4 py-2.5 rounded-xl bg-slate-800/80 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition"
                 />
+                <p className="mt-1.5 text-[11px] text-slate-400">
+                  {verifiedDiscord
+                    ? `Tin đăng của bạn sẽ gắn huy hiệu tích xanh Discord (@${verifiedDiscord.username}).`
+                    : "Bấm “Xác minh Discord” ở góc trên để gắn huy hiệu tích xanh khi đăng tin."}
+                </p>
               </div>
 
               <div>
@@ -467,18 +503,26 @@ const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(n
               {filteredTrades.map((trade) => {
                 const offerList = parseItems(trade.offering);
                 const wantList = parseItems(trade.wanting);
+                const showVerifiedBadge = Boolean(trade.discord_verified);
 
                 return (
                   <div
                     key={trade.id}
                     className="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 transition flex flex-col justify-between gap-4"
                   >
-                    {/* Profile Roblox thật + Copy tên */}
-                    <RobloxUserBadge
-                      username={trade.username}
-                      copied={copiedId === trade.id}
-                      onCopy={() => handleCopyUsername(trade.id, trade.username)}
-                    />
+                    {/* Profile Roblox thật + Huy hiệu tích xanh Discord + Copy tên */}
+                    <div className="space-y-2">
+                      <RobloxUserBadge
+                        username={trade.username}
+                        copied={copiedId === trade.id}
+                        onCopy={() => handleCopyUsername(trade.id, trade.username)}
+                      />
+                      {showVerifiedBadge && (
+                        <div className="flex items-center gap-2">
+                          <DiscordVerifiedBadge username={trade.discord_username} />
+                        </div>
+                      )}
+                    </div>
 
                     {/* Khung nhiều vật phẩm Offering -> Wanting */}
                     <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80">
