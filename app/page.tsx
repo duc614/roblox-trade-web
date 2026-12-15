@@ -1,9 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { ROBLOX_ITEMS, getItemMeta } from "../data/items";
+import { ROBLOX_ITEMS, getItemMeta, calculateTotalValue } from "../data/items";
+import RobloxUserBadge from "../components/RobloxUserBadge";
+import FruitIcon from "../components/FruitIcon";
 
-// Khởi tạo kết nối Supabase từ 2 biến trong file .env.local
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
@@ -17,6 +18,8 @@ interface Trade {
   note: string;
 }
 
+const MAX_SLOTS = 4;
+
 export default function Home() {
   const [trades, setTrades] = useState<Trade[]>([]);
   const [loading, setLoading] = useState(true);
@@ -25,12 +28,17 @@ export default function Home() {
   const [rarityFilter, setRarityFilter] = useState<string>("ALL");
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
+  // Danh sách vật phẩm tối đa 4 món mỗi bên
   const [username, setUsername] = useState("");
-  const [offering, setOffering] = useState(ROBLOX_ITEMS[0].name);
-  const [wanting, setWanting] = useState(ROBLOX_ITEMS[2].name);
+  const [offeringItems, setOfferingItems] = useState<string[]>(["Trái Kitsune"]);
+  const [wantingItems, setWantingItems] = useState<string[]>(["Trái Dragon"]);
   const [note, setNote] = useState("");
 
-  // Tải danh sách kèo từ bảng trades trên Supabase
+  // State cho bảng chọn trái (Picker Modal)
+  const [pickerSide, setPickerSide] = useState<"offering" | "wanting" | null>(null);
+  const [pickerSearch, setPickerSearch] = useState("");
+  const [pickerRarity, setPickerRarity] = useState<string>("ALL");
+
   const fetchTrades = async () => {
     setLoading(true);
     const { data, error } = await supabase
@@ -48,19 +56,39 @@ export default function Home() {
     fetchTrades();
   }, []);
 
-  // Thêm kèo mới vào bảng trades trên Supabase
+  const handleAddItem = (itemName: string) => {
+    if (pickerSide === "offering" && offeringItems.length < MAX_SLOTS) {
+      setOfferingItems([...offeringItems, itemName]);
+    } else if (pickerSide === "wanting" && wantingItems.length < MAX_SLOTS) {
+      setWantingItems([...wantingItems, itemName]);
+    }
+    setPickerSide(null);
+    setPickerSearch("");
+  };
+
+  const handleRemoveItem = (side: "offering" | "wanting", index: number) => {
+    if (side === "offering") {
+      setOfferingItems(offeringItems.filter((_, i) => i !== index));
+    } else {
+      setWantingItems(wantingItems.filter((_, i) => i !== index));
+    }
+  };
+
   const handlePostTrade = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim()) {
       return alert("Vui lòng nhập tên tài khoản Roblox của bạn!");
+    }
+    if (offeringItems.length === 0 || wantingItems.length === 0) {
+      return alert("Mỗi bên cần có ít nhất 1 vật phẩm để trao đổi!");
     }
 
     setSubmitting(true);
     const { error } = await supabase.from("trades").insert([
       {
         username: username.trim(),
-        offering,
-        wanting,
+        offering: offeringItems.join(", "),
+        wanting: wantingItems.join(", "),
         note: note.trim() || "Không có ghi chú",
       },
     ]);
@@ -80,6 +108,13 @@ export default function Home() {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
+  // Tách chuỗi "Trái A, Trái B" từ database thành mảng các món
+  const parseItems = (raw: string) =>
+    raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
   const filteredTrades = trades.filter((t) => {
     const matchesSearch =
       t.offering.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -89,14 +124,19 @@ export default function Home() {
     if (!matchesSearch) return false;
     if (rarityFilter === "ALL") return true;
 
-    const offerRarity = getItemMeta(t.offering).rarity;
-    const wantRarity = getItemMeta(t.wanting).rarity;
-    return offerRarity === rarityFilter || wantRarity === rarityFilter;
+    const allItems = [...parseItems(t.offering), ...parseItems(t.wanting)];
+    return allItems.some((name) => getItemMeta(name).rarity === rarityFilter);
+  });
+
+  const filteredPickerItems = ROBLOX_ITEMS.filter((item) => {
+    const matchName = item.name.toLowerCase().includes(pickerSearch.toLowerCase());
+    const matchRarity = pickerRarity === "ALL" || item.rarity === pickerRarity;
+    return matchName && matchRarity;
   });
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
-      {/* Header cố định trên cùng */}
+      {/* Header */}
       <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -120,7 +160,7 @@ export default function Home() {
                 Roblox <span className="text-emerald-400">Trade Hub</span>
               </h1>
               <p className="text-xs text-slate-400 hidden sm:block">
-                Sàn trao đổi vật phẩm nhanh & minh bạch
+                Sàn trao đổi nhiều vật phẩm (tối đa 4v4)
               </p>
             </div>
           </div>
@@ -133,7 +173,7 @@ export default function Home() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-10">
-        {/* Khung đăng kèo mới */}
+        {/* Form đăng kèo 4 ô mỗi bên */}
         <section className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-5">
             <h2 className="text-lg font-bold text-white flex items-center gap-2">
@@ -141,7 +181,7 @@ export default function Home() {
               Đăng kèo trao đổi mới
             </h2>
             <span className="text-xs text-slate-400">
-              Nhập đúng tên trong game để người khác dễ tìm
+              Chọn tối đa 4 trái / gamepass cho mỗi bên
             </span>
           </div>
 
@@ -174,63 +214,134 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Chọn vật phẩm + Nút đảo chiều */}
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-3 items-end">
-              <div className="p-3.5 rounded-xl bg-emerald-950/20 border border-emerald-500/25">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-emerald-400">
-                    Tôi có (Offering)
-                  </label>
-                  <span className="text-[11px] font-medium text-emerald-300/80">
-                    Value: ~{getItemMeta(offering).value}
+            {/* Bàn Trade 4 ô Offering <-> 4 ô Wanting */}
+            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
+              {/* Cột Offering */}
+              <div className="p-4 rounded-2xl bg-emerald-950/20 border border-emerald-500/25 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
+                    Tôi có ({offeringItems.length}/4)
+                  </span>
+                  <span className="text-xs font-semibold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">
+                    Tổng Value: ~{calculateTotalValue(offeringItems)}
                   </span>
                 </div>
-                <select
-                  value={offering}
-                  onChange={(e) => setOffering(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-emerald-400"
-                >
-                  {ROBLOX_ITEMS.map((item) => (
-                    <option key={item.name} value={item.name}>
-                      {item.name} ({item.rarity} • {item.value})
-                    </option>
-                  ))}
-                </select>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[0, 1, 2, 3].map((slotIdx) => {
+                    const itemName = offeringItems[slotIdx];
+                    if (itemName) {
+                      const meta = getItemMeta(itemName);
+                      return (
+                        <div
+                          key={slotIdx}
+                          className="relative flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-700/90"
+                        >
+                          <FruitIcon item={meta} size="sm" />
+                          <div className="min-w-0 pr-4">
+                            <p className="text-xs font-bold text-white truncate">
+                              {meta.name}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {meta.value}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveItem("offering", slotIdx)}
+                            className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-800 hover:bg-rose-500 text-slate-400 hover:text-white text-xs flex items-center justify-center transition cursor-pointer"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      );
+                    }
+                    return (
+                      <button
+                        key={slotIdx}
+                        type="button"
+                        onClick={() => {
+                          setPickerSide("offering");
+                          setPickerRarity("ALL");
+                        }}
+                        className="h-[52px] rounded-xl border border-dashed border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/10 text-emerald-400/80 hover:text-emerald-300 text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
+                      >
+                        + Thêm trái
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
+              {/* Nút đảo chiều 2 bên */}
               <button
                 type="button"
-                title="Đảo chiều 2 vật phẩm"
+                title="Đảo chiều 2 bên"
                 onClick={() => {
-                  const temp = offering;
-                  setOffering(wanting);
-                  setWanting(temp);
+                  const temp = [...offeringItems];
+                  setOfferingItems([...wantingItems]);
+                  setWantingItems(temp);
                 }}
-                className="mx-auto md:mb-2 w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer"
+                className="mx-auto w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition active:scale-95 cursor-pointer"
               >
                 ⇄
               </button>
 
-              <div className="p-3.5 rounded-xl bg-amber-950/20 border border-amber-500/25">
-                <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-amber-400">
-                    Tôi muốn đổi lấy (Wanting)
-                  </label>
-                  <span className="text-[11px] font-medium text-amber-300/80">
-                    Value: ~{getItemMeta(wanting).value}
+              {/* Cột Wanting */}
+              <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-500/25 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
+                    Tôi muốn đổi ({wantingItems.length}/4)
+                  </span>
+                  <span className="text-xs font-semibold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full">
+                    Tổng Value: ~{calculateTotalValue(wantingItems)}
                   </span>
                 </div>
-                <select
-                  value={wanting}
-                  onChange={(e) => setWanting(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-lg bg-slate-800 border border-slate-700 text-white focus:outline-none focus:border-amber-400"
-                >
-                  {ROBLOX_ITEMS.map((item) => (
-                    <option key={item.name} value={item.name}>
-                      {item.name} ({item.rarity} • {item.value})
-                    </option>
-                  ))}
-                </select>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[0, 1, 2, 3].map((slotIdx) => {
+                    const itemName = wantingItems[slotIdx];
+                    if (itemName) {
+                      const meta = getItemMeta(itemName);
+                      return (
+                        <div
+                          key={slotIdx}
+                          className="relative flex items-center gap-2 p-2 rounded-xl bg-slate-900 border border-slate-700/90"
+                        >
+                          <FruitIcon item={meta} size="sm" />
+                          <div className="min-w-0 pr-4">
+                            <p className="text-xs font-bold text-white truncate">
+                              {meta.name}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {meta.value}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveItem("wanting", slotIdx)}
+                            className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-800 hover:bg-rose-500 text-slate-400 hover:text-white text-xs flex items-center justify-center transition cursor-pointer"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      );
+                    }
+                    return (
+                      <button
+                        key={slotIdx}
+                        type="button"
+                        onClick={() => {
+                          setPickerSide("wanting");
+                          setPickerRarity("ALL");
+                        }}
+                        className="h-[52px] rounded-xl border border-dashed border-amber-500/30 hover:border-amber-400 hover:bg-amber-500/10 text-amber-400/80 hover:text-amber-300 text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
+                      >
+                        + Thêm trái
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
 
@@ -251,22 +362,23 @@ export default function Home() {
               <h2 className="text-lg font-bold text-white">
                 Các kèo đang mở ({filteredTrades.length})
               </h2>
-              {/* Bộ lọc nhanh theo độ hiếm */}
               <div className="flex flex-wrap gap-1.5 mt-2">
-                {["ALL", "Mythical", "Legendary", "Gamepass"].map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    onClick={() => setRarityFilter(tab)}
-                    className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
-                      rarityFilter === tab
-                        ? "bg-emerald-500 text-slate-950 font-semibold"
-                        : "bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700/80"
-                    }`}
-                  >
-                    {tab === "ALL" ? "Tất cả" : tab}
-                  </button>
-                ))}
+                {["ALL", "Mythical", "Legendary", "Rare", "Uncommon", "Common", "Gamepass"].map(
+                  (tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setRarityFilter(tab)}
+                      className={`px-3 py-1 rounded-full text-xs font-medium transition cursor-pointer ${
+                        rarityFilter === tab
+                          ? "bg-emerald-500 text-slate-950 font-semibold"
+                          : "bg-slate-800/80 text-slate-300 hover:bg-slate-800 border border-slate-700/80"
+                      }`}
+                    >
+                      {tab === "ALL" ? "Tất cả" : tab}
+                    </button>
+                  )
+                )}
               </div>
             </div>
 
@@ -288,86 +400,97 @@ export default function Home() {
               Chưa có kèo nào phù hợp. Hãy thử đổi bộ lọc hoặc là người đầu tiên đăng tin!
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               {filteredTrades.map((trade) => {
-                const offerMeta = getItemMeta(trade.offering);
-                const wantMeta = getItemMeta(trade.wanting);
+                const offerList = parseItems(trade.offering);
+                const wantList = parseItems(trade.wanting);
 
                 return (
                   <div
                     key={trade.id}
                     className="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 transition flex flex-col justify-between gap-4"
                   >
-                    {/* Thông tin người đăng + nút thao tác */}
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <div className="w-9 h-9 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-sm font-bold text-emerald-400 shrink-0">
-                          {trade.username?.charAt(0).toUpperCase()}
+                    {/* Profile Roblox thật + Copy tên */}
+                    <RobloxUserBadge
+                      username={trade.username}
+                      copied={copiedId === trade.id}
+                      onCopy={() => handleCopyUsername(trade.id, trade.username)}
+                    />
+
+                    {/* Khung nhiều vật phẩm Offering -> Wanting */}
+                    <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80">
+                      {/* Bên Có */}
+                      <div className="space-y-2 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] uppercase font-bold text-emerald-400">
+                            Có ({offerList.length})
+                          </span>
+                          <span className="text-[10px] text-emerald-300/80 font-medium">
+                            ~{calculateTotalValue(offerList)}
+                          </span>
                         </div>
-                        <div className="min-w-0">
-                          <p className="text-sm font-bold text-white truncate">
-                            @{trade.username}
-                          </p>
-                          <p className="text-[11px] text-slate-400">
-                            Đang tìm kèo
-                          </p>
+                        <div className="space-y-1.5">
+                          {offerList.map((name, i) => {
+                            const meta = getItemMeta(name);
+                            return (
+                              <div
+                                key={i}
+                                className="flex items-center gap-2 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800"
+                              >
+                                <FruitIcon item={meta} size="sm" />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-white truncate">
+                                    {meta.name}
+                                  </p>
+                                  <span
+                                    className={`inline-block text-[9px] px-1.5 rounded border ${meta.badgeColor}`}
+                                  >
+                                    {meta.rarity}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleCopyUsername(trade.id, trade.username)
-                          }
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition cursor-pointer"
-                        >
-                          {copiedId === trade.id ? "✓ Đã chép" : "Copy tên"}
-                        </button>
-
-                        <a
-                          href={`https://www.roblox.com/search/users?keyword=${encodeURIComponent(
-                            trade.username
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold text-white transition"
-                        >
-                          Tìm nick ↗
-                        </a>
-                      </div>
-                    </div>
-
-                    {/* Khung Offering -> Wanting */}
-                    <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80">
-                      <div className="min-w-0">
-                        <span className="text-[10px] uppercase font-semibold text-emerald-400 block mb-0.5">
-                          Có
-                        </span>
-                        <p className="text-sm font-bold text-white truncate">
-                          {trade.offering}
-                        </p>
-                        <span
-                          className={`inline-block mt-1 px-2 py-0.5 text-[10px] rounded border ${offerMeta.badgeColor}`}
-                        >
-                          {offerMeta.rarity} • {offerMeta.value}
-                        </span>
+                      <div className="flex items-center justify-center px-1 text-slate-500 font-bold">
+                        ➔
                       </div>
 
-                      <div className="px-2 text-slate-500 font-bold">➔</div>
-
-                      <div className="min-w-0 text-right">
-                        <span className="text-[10px] uppercase font-semibold text-amber-400 block mb-0.5">
-                          Cần
-                        </span>
-                        <p className="text-sm font-bold text-white truncate">
-                          {trade.wanting}
-                        </p>
-                        <span
-                          className={`inline-block mt-1 px-2 py-0.5 text-[10px] rounded border ${wantMeta.badgeColor}`}
-                        >
-                          {wantMeta.rarity} • {wantMeta.value}
-                        </span>
+                      {/* Bên Cần */}
+                      <div className="space-y-2 min-w-0">
+                        <div className="flex items-center justify-between">
+                          <span className="text-[10px] uppercase font-bold text-amber-400">
+                            Cần ({wantList.length})
+                          </span>
+                          <span className="text-[10px] text-amber-300/80 font-medium">
+                            ~{calculateTotalValue(wantList)}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {wantList.map((name, i) => {
+                            const meta = getItemMeta(name);
+                            return (
+                              <div
+                                key={i}
+                                className="flex items-center gap-2 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800"
+                              >
+                                <FruitIcon item={meta} size="sm" />
+                                <div className="min-w-0">
+                                  <p className="text-xs font-semibold text-white truncate">
+                                    {meta.name}
+                                  </p>
+                                  <span
+                                    className={`inline-block text-[9px] px-1.5 rounded border ${meta.badgeColor}`}
+                                  >
+                                    {meta.rarity}
+                                  </span>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
 
@@ -384,6 +507,92 @@ export default function Home() {
           )}
         </section>
       </main>
+
+      {/* Cửa sổ chọn trái ác quỷ (Modal Picker) */}
+      {pickerSide && (
+        <div
+          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setPickerSide(null)}
+        >
+          <div
+            className="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header Modal */}
+            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+              <h3 className="text-base font-bold text-white">
+                Chọn vật phẩm cho bên{" "}
+                <span
+                  className={
+                    pickerSide === "offering" ? "text-emerald-400" : "text-amber-400"
+                  }
+                >
+                  {pickerSide === "offering" ? "Tôi có" : "Tôi muốn đổi"}
+                </span>
+              </h3>
+              <button
+                type="button"
+                onClick={() => setPickerSide(null)}
+                className="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Tìm kiếm & Lọc độ hiếm trong Modal */}
+            <div className="p-4 border-b border-slate-800 space-y-3 bg-slate-950/40">
+              <input
+                type="text"
+                autoFocus
+                placeholder="🔍 Gõ tên trái ác quỷ hoặc gamepass..."
+                value={pickerSearch}
+                onChange={(e) => setPickerSearch(e.target.value)}
+                className="w-full px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
+              />
+              <div className="flex flex-wrap gap-1.5">
+                {["ALL", "Mythical", "Legendary", "Rare", "Uncommon", "Common", "Gamepass"].map(
+                  (rar) => (
+                    <button
+                      key={rar}
+                      type="button"
+                      onClick={() => setPickerRarity(rar)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                        pickerRarity === rar
+                          ? "bg-emerald-500 text-slate-950 font-semibold"
+                          : "bg-slate-800 text-slate-300 hover:bg-slate-700"
+                      }`}
+                    >
+                      {rar === "ALL" ? "Tất cả" : rar}
+                    </button>
+                  )
+                )}
+              </div>
+            </div>
+
+            {/* Danh sách trái để bấm chọn */}
+            <div className="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+              {filteredPickerItems.map((item) => (
+                <button
+                  key={item.name}
+                  type="button"
+                  onClick={() => handleAddItem(item.name)}
+                  className="flex items-center gap-2.5 p-2.5 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700/80 hover:border-emerald-400/60 text-left transition cursor-pointer"
+                >
+                  <FruitIcon item={item} size="sm" />
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-white truncate">
+                      {item.name}
+                    </p>
+                    <p className="text-[10px] text-slate-400">
+                      {item.rarity} • {item.value}
+                    </p>
+                  </div>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
