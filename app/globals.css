@@ -26,10 +26,10 @@ body {
 }
 @keyframes floatFruit {
   0%, 100% {
-    transform: translateY(0px) rotate(var(--fruit-rotate, 0deg));
+    transform: translateY(0px) rotate(var(--fruit-rotate, 0deg)) scale(var(--fruit-scale, 1));
   }
   50% {
-    transform: translateY(-10px) rotate(calc(var(--fruit-rotate, 0deg) + 4deg));
+    transform: translateY(-10px) rotate(calc(var(--fruit-rotate, 0deg) + 4deg)) scale(var(--fruit-scale, 1));
   }
 }
 
