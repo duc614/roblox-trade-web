@@ -75,9 +75,10 @@ export default function Home() {
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
 const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
-  const [now, setNow] = useState<number>(() => Date.now());
+  const [now, setNow] = useState<number>(0);
 
   useEffect(() => {
+    setNow(Date.now());
     const timer = setInterval(() => {
       setNow(Date.now());
     }, 1000);
