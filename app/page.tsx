@@ -483,7 +483,7 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition active:scale-[0.99] cursor-pointer"
+              className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 hover:to-teal-300 text-slate-950 font-bold transition-all shadow-lg shadow-cyan-500/20 disabled:opacity-50"
             >
               {submitting ? "Đang đăng kèo..." : "+ Đăng tin trao đổi"}
             </button>
@@ -543,9 +543,9 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
 
                 return (
                   <div
-                    key={trade.id}
-                    className="bg-slate-900/90 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-2xl p-5 transition flex flex-col justify-between gap-4"
-                  >
+  key={trade.id}
+  className="rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800/80 p-4 space-y-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/50"
+>
                     {/* Profile Roblox thật + Huy hiệu tích xanh Discord + Copy tên */}
                     <div className="space-y-2">
                       <RobloxUserBadge
@@ -578,7 +578,7 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
                             return (
                               <div
                                 key={i}
-                                className="flex items-center gap-2 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800"
+                                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border ${getBloxFruitRarityCard(meta?.rarity)}`}
                               >
                                 <FruitIcon item={meta} size="sm" />
                                 <div className="min-w-0">
@@ -617,7 +617,7 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
                             return (
                               <div
                                 key={i}
-                                className="flex items-center gap-2 bg-slate-900/90 px-2 py-1.5 rounded-lg border border-slate-800"
+                                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border ${getBloxFruitRarityCard(meta?.rarity)}`}
                               >
                                 <FruitIcon item={meta} size="sm" />
                                 <div className="min-w-0">
