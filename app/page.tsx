@@ -16,6 +16,7 @@ interface Trade {
   offering: string;
   wanting: string;
   note: string;
+  created_at: string;
   discord_verified?: boolean;
   discord_username?: string | null;
 }
@@ -73,7 +74,16 @@ export default function Home() {
   const [rarityFilter, setRarityFilter] = useState<string>("ALL");
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
+const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
+  const [now, setNow] = useState<number>(() => Date.now());
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
   useEffect(() => {
     setVerifiedDiscord(readVerifiedDiscordCookie());
 
@@ -173,6 +183,11 @@ export default function Home() {
       .filter(Boolean);
 
   const filteredTrades = trades.filter((t) => {
+    const createdTime = new Date(t.created_at).getTime();
+    if (!Number.isNaN(createdTime) && now - createdTime >= OFFER_TTL_MS) {
+      return false;
+    }
+
     const matchesSearch =
       t.offering.toLowerCase().includes(searchTerm.toLowerCase()) ||
       t.wanting.toLowerCase().includes(searchTerm.toLowerCase()) ||
