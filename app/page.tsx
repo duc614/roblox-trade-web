@@ -239,7 +239,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "top-24 left-12",
     rotate: "-14deg",
     opacity: "opacity-[0.18]",
-    scale: "20",
+    scale: "5",
     delay: "0s",
           },
           {
@@ -247,7 +247,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "top-32 right-12",
     rotate: "16deg",
     opacity: "opacity-[0.18]",
-    scale: "20",
+    scale: "5",
     delay: "1.5s",
           },
           {
@@ -255,7 +255,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "bottom-24 left-14",
     rotate: "12deg",
     opacity: "opacity-[0.16]",
-    scale: "20",
+    scale: "5",
     delay: "2.5s",
           },
           {
@@ -263,7 +263,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "bottom-16 right-14",
     rotate: "-12deg",
     opacity: "opacity-[0.16]",
-    scale: "20",
+    scale: "5",
     delay: "3.5s"
           },
         ].map((deco, idx) => {
@@ -275,6 +275,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
 
     {
       "--fruit-rotate": deco.rotate,
+      "--fruit-scale": deco.scale,
       animationDelay: deco.delay,
     } as React.CSSProperties
   }
@@ -539,10 +540,13 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
 
             <button
               type="submit"
-              disabled={submitting}
-              className="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-teal-400 hover:from-cyan-400 hover:to-teal-300 text-slate-950 font-bold transition-all shadow-lg shadow-cyan-500/20 disabled:opacity-50"
-            >
-              {submitting ? "Đang đăng kèo..." : "+ Đăng tin trao đổi"}
+  disabled={submitting}
+  className="group relative w-full overflow-hidden rounded-xl border-2 border-yellow-200 bg-gradient-to-b from-yellow-300 via-amber-500 to-amber-600 px-6 py-3.5 text-base font-extrabold uppercase tracking-wider text-amber-950 shadow-[0_4px_0_#92400e,0_8px_20px_rgba(245,158,11,0.35)] transition-all duration-150 hover:-translate-y-0.5 hover:from-yellow-200 hover:via-amber-400 hover:to-amber-500 hover:shadow-[0_6px_0_#92400e,0_12px_25px_rgba(251,191,36,0.5)] active:translate-y-1 active:shadow-[0_1px_0_#92400e] disabled:cursor-not-allowed disabled:opacity-60"
+>
+  <span className="pointer-events-none absolute inset-0 -translate-x-full skew-x-[-25deg] bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-[200%]" />
+  <span className="relative flex items-center justify-center gap-2 drop-shadow-[0_1px_0_rgba(255,255,255,0.5)]">
+    {submitting ? "Đang đăng kèo..." : "💰 Đăng tin trao đổi"}
+  </span>
             </button>
           </form>
         </section>
