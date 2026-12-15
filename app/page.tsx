@@ -19,6 +19,26 @@ interface Trade {
 }
 
 const MAX_SLOTS = 4;
+type VerifiedDiscord = {
+  id: string;
+  username: string;
+  globalName: string;
+  avatarUrl: string | null;
+};
+
+function readVerifiedDiscordCookie(): VerifiedDiscord | null {
+  if (typeof document === "undefined") return null;
+  const match = document.cookie
+    .split("; ")
+    .find((row) => row.startsWith("verified_discord="));
+  if (!match) return null;
+  try {
+    const raw = decodeURIComponent(match.split("=").slice(1).join("="));
+    return JSON.parse(raw) as VerifiedDiscord;
+  } catch {
+    return null;
+  }
+}
 
 export default function Home() {
   const [trades, setTrades] = useState<Trade[]>([]);
@@ -27,7 +47,16 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [rarityFilter, setRarityFilter] = useState<string>("ALL");
   const [copiedId, setCopiedId] = useState<number | null>(null);
+const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
 
+  useEffect(() => {
+    setVerifiedDiscord(readVerifiedDiscordCookie());
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("discord_linked") === "1" || params.get("discord_error")) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+  }, []);
   // Danh sách vật phẩm tối đa 4 món mỗi bên
   const [username, setUsername] = useState("");
   const [offeringItems, setOfferingItems] = useState<string[]>(["Trái Kitsune"]);
@@ -140,6 +169,7 @@ export default function Home() {
       <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
+
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <svg
                 className="w-6 h-6 text-slate-950"
@@ -168,6 +198,39 @@ export default function Home() {
           <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 text-xs font-medium">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             <span>{trades.length} kèo đang mở</span>
+          </div>
+        <div className="flex items-center gap-3">
+            {verifiedDiscord ? (
+              <div className="flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-200">
+                {verifiedDiscord.avatarUrl && (
+                  <img
+                    src={verifiedDiscord.avatarUrl}
+                    alt={verifiedDiscord.username}
+                    className="h-5 w-5 rounded-full object-cover"
+                  />
+                )}
+                <span>
+                  Đã xác minh Discord: <strong>@{verifiedDiscord.username}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    document.cookie = "verified_discord=; path=/; max-age=0";
+                    setVerifiedDiscord(null);
+                  }}
+                  className="ml-1 text-slate-300 underline hover:text-white cursor-pointer"
+                >
+                  Hủy liên kết
+                </button>
+              </div>
+            ) : (
+              <a
+                href="/api/auth/discord"
+                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-500 transition"
+              >
+                Xác minh Discord
+              </a>
+            )}
           </div>
         </div>
       </header>
