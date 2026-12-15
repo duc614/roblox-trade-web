@@ -239,7 +239,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "top-24 left-12",
     rotate: "-14deg",
     opacity: "opacity-[0.18]",
-    scale: "5.5",
+    scale: "20",
     delay: "0s",
           },
           {
@@ -247,7 +247,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "top-32 right-12",
     rotate: "16deg",
     opacity: "opacity-[0.18]",
-    scale: "5.5",
+    scale: "20",
     delay: "1.5s",
           },
           {
@@ -255,7 +255,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "bottom-24 left-14",
     rotate: "12deg",
     opacity: "opacity-[0.16]",
-    scale: "4.5",
+    scale: "20",
     delay: "2.5s",
           },
           {
@@ -263,7 +263,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     pos: "bottom-16 right-14",
     rotate: "-12deg",
     opacity: "opacity-[0.16]",
-    scale: "4.5",
+    scale: "20",
     delay: "3.5s"
           },
         ].map((deco, idx) => {
