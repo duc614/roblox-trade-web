@@ -235,36 +235,36 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
       >
         {[
           {
-         name: "Trái Kitsune",
-    pos: "top-16 left-6",
+        name: "Trái Kitsune",
+    pos: "top-24 left-12",
     rotate: "-14deg",
     opacity: "opacity-[0.18]",
-    scale: "scale-[2.5]",
+    scale: "5.5",
     delay: "0s",
           },
           {
-          name: "Trái Dragon",
-    pos: "top-28 right-6",
+        name: "Trái Dragon",
+    pos: "top-32 right-12",
     rotate: "16deg",
     opacity: "opacity-[0.18]",
-    scale: "scale-[2.5]",
+    scale: "5.5",
     delay: "1.5s",
           },
           {
-         name: "Trái Mochi",
-    pos: "bottom-20 left-8",
+        name: "Trái Dough",
+    pos: "bottom-24 left-14",
     rotate: "12deg",
-    opacity: "opacity-[0.15]",
-    scale: "scale-[2.2]",
+    opacity: "opacity-[0.16]",
+    scale: "4.5",
     delay: "2.5s",
           },
           {
-       name: "Trái Buddha",
-    pos: "bottom-12 right-8",
+      name: "Trái Buddha",
+    pos: "bottom-16 right-14",
     rotate: "-12deg",
-    opacity: "opacity-[0.15]",
-    scale: "scale-[2.2]",
-    delay: "3.5s",
+    opacity: "opacity-[0.16]",
+    scale: "4.5",
+    delay: "3.5s"
           },
         ].map((deco, idx) => {
           const meta = getItemMeta(deco.name);
