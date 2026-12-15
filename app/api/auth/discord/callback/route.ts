@@ -70,7 +70,7 @@ export async function GET(request: Request) {
   response.cookies.delete("discord_oauth_state");
   response.cookies.set(
     "verified_discord",
-    encodeURIComponent(JSON.stringify(verifiedProfile)),
+    JSON.stringify(verifiedProfile),
     {
       httpOnly: false,
       sameSite: "lax",
