@@ -228,6 +228,62 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
   <div className="-top-32 -left-24 absolute h-96 w-96 rounded-full bg-cyan-500/10 blur-3xl" />
   <div className="right-0 bottom-0 absolute h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
 </div>
+{/* Trang trí trái ác quỷ mờ ở rìa xung quanh */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 overflow-hidden z-0 select-none"
+      >
+        {[
+          {
+            name: "Leopard",
+            pos: "top-16 -left-6",
+            size: "lg",
+            rotate: "-14deg",
+            opacity: "opacity-[0.08]",
+            delay: "0s",
+          },
+          {
+            name: "Dragon",
+            pos: "top-32 -right-6",
+            size: "lg",
+            rotate: "16deg",
+            opacity: "opacity-[0.08]",
+            delay: "1.5s",
+          },
+          {
+            name: "Dough",
+            pos: "bottom-24 left-4",
+            size: "md",
+            rotate: "12deg",
+            opacity: "opacity-[0.07]",
+            delay: "2.5s",
+          },
+          {
+            name: "Buddha",
+            pos: "bottom-12 right-6",
+            size: "md",
+            rotate: "-12deg",
+            opacity: "opacity-[0.07]",
+            delay: "3.5s",
+          },
+        ].map((deco, idx) => {
+          const meta = getItemMeta(deco.name);
+          return (
+            <div
+  key={`${deco.name}-${idx}`}
+  style={
+    {
+      "--fruit-rotate": deco.rotate,
+      animationDelay: deco.delay,
+    } as React.CSSProperties
+  }
+  className={`absolute ${deco.pos} ${deco.opacity} animate-float-fruit blur-[0.5px]`}
+>
+  <FruitIcon item={meta} size="sm" />
+</div>
+          );
+        })}
+      </div>
       {/* Header */}
       <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">

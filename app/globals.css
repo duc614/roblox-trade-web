@@ -24,3 +24,15 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+@keyframes floatFruit {
+  0%, 100% {
+    transform: translateY(0px) rotate(var(--fruit-rotate, 0deg));
+  }
+  50% {
+    transform: translateY(-10px) rotate(calc(var(--fruit-rotate, 0deg) + 4deg));
+  }
+}
+
+.animate-float-fruit {
+  animation: floatFruit 7s ease-in-out infinite;
+}
