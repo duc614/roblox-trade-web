@@ -92,6 +92,26 @@ export default function Home() {
   const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
 const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
   const [now, setNow] = useState<number>(0);
+  const [currentUser, setCurrentUser] = useState<{ id: string; username: string } | null>(null);
+
+  useEffect(() => {
+    const loadUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("username")
+        .eq("id", user.id)
+        .single();
+
+      if (profile?.username) {
+        setCurrentUser({ id: user.id, username: profile.username });
+        setUsername(profile.username);
+      }
+    };
+    loadUser();
+  }, []);
 
   useEffect(() => {
     setNow(Date.now());
@@ -356,12 +376,33 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
                 Xác minh Discord
               </a>
             )}
-            <Link
-            href="/auth"
-            className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-sm font-medium text-white transition"
-          >
-            Đăng nhập / Đăng ký
-          </Link>
+            {currentUser ? (
+  <div className="flex items-center gap-2">
+    <Link
+      href={`/user/${encodeURIComponent(currentUser.username)}`}
+      className="rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 text-sm font-medium text-emerald-400 transition"
+    >
+      {currentUser.username}
+    </Link>
+    <button
+      onClick={async () => {
+        await supabase.auth.signOut();
+        setCurrentUser(null);
+        setUsername("");
+      }}
+      className="rounded-lg bg-slate-800 hover:bg-red-600/80 px-3 py-2 text-sm text-slate-300 hover:text-white transition"
+    >
+      Đăng xuất
+    </button>
+  </div>
+) : (
+  <Link
+    href="/auth"
+    className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-sm font-medium text-white transition"
+  >
+    Đăng nhập / Đăng ký
+  </Link>
+)}
           </div>
         </div>
       </header>
