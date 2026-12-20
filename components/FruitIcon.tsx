@@ -74,12 +74,13 @@ export default function FruitIcon({
     >
       {currentSrc ? (
         <img
-          src={currentSrc}
-          alt={item.name}
-          loading="lazy"
-          onError={() => {
-            setIdx((prev) => prev + 1);
-          }}
+  src={currentSrc ? encodeURI(currentSrc) : ""}
+  alt={item.name}
+  onError={() => {
+    if (idx + 1 < candidates.length) {
+      setIdx((prev) => prev + 1);
+    }
+  }}
           className={
             isDecor
               ? "w-full h-full object-contain drop-shadow-2xl"

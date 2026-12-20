@@ -243,7 +243,7 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     delay: "0s",
           },
           {
-        name: "Trái Dragon",
+        name: "Trái Tiger",
     pos: "top-32 right-12",
     rotate: "16deg",
     opacity: "opacity-[0.18]",
