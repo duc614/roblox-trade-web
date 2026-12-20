@@ -1,4 +1,5 @@
 "use client";
+import RobloxAvatar from "../components/RobloxAvatar";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
@@ -181,16 +182,16 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     if (!username.trim()) {
       return alert("Vui lòng nhập tên tài khoản Roblox của bạn!");
     }
-    if (offeringItems.length === 0 || wantingItems.length === 0) {
-      return alert("Mỗi bên cần có ít nhất 1 vật phẩm để trao đổi!");
-    }
+    if (offeringItems.length === 0) {
+  return alert("Vui lòng chọn ít nhất 1 vật phẩm ở bên TÔI CÓ!");
+}
 
     setSubmitting(true);
     const { error } = await supabase.from("trades").insert([
       {
         username: username.trim(),
         offering: offeringItems.join(", "),
-        wanting: wantingItems.join(", "),
+        wanting: wantingItems.length > 0 ? wantingItems.join(", ") : "Thương lượng",
         note: note.trim() || "Không có ghi chú",
         discord_verified: Boolean(verifiedDiscord),
         discord_username: verifiedDiscord?.username ?? null,
@@ -649,116 +650,78 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
               Chưa có kèo nào phù hợp. Hãy thử đổi bộ lọc hoặc là người đầu tiên đăng tin!
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredTrades.map((trade) => {
                 const offerList = parseItems(trade.offering);
                 const wantList = parseItems(trade.wanting);
                 const showVerifiedBadge = Boolean(trade.discord_verified);
 
                 return (
-                  <div
-  key={trade.id}
-  className="rounded-2xl bg-slate-900/90 hover:bg-slate-900 border border-slate-800/80 p-4 space-y-3 transition-all duration-200 hover:-translate-y-0.5 hover:border-cyan-400/50"
+  <div
+    key={trade.id}
+    className="flex flex-col rounded-2xl bg-[#18181b] border border-white/10 p-4 hover:border-white/20 transition"
+  >
+    {/* Header: Tên user + Link hồ sơ */}
+    <div className="flex items-center justify-between mb-3">
+      <Link
+  href={`/user/${encodeURIComponent(trade.username)}`}
+  className="flex items-center gap-2.5 group"
 >
-                    {/* Profile Roblox thật + Huy hiệu tích xanh Discord + Copy tên */}
-                    <div className="space-y-2">
-                      <RobloxUserBadge
-                        username={trade.username}
-                        copied={copiedId === trade.id}
-                        onCopy={() => handleCopyUsername(trade.id, trade.username)}
-                      />
-                      {showVerifiedBadge && (
-                        <div className="flex items-center gap-2">
-                          <DiscordVerifiedBadge username={trade.discord_username} />
-                        </div>
-                      )}
-                    </div>
+  <RobloxAvatar username={trade.username} />
+        <div>
+          <p className="text-sm font-semibold text-white group-hover:text-emerald-400 transition">
+            {trade.username}
+          </p>
+          <p className="text-xs text-slate-400">
+            {trade.created_at
+              ? new Date(trade.created_at).toLocaleTimeString("vi-VN", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : "Vừa xong"}
+          </p>
+        </div>
+      </Link>
+    </div>
 
-                    {/* Khung nhiều vật phẩm Offering -> Wanting */}
-                    <div className="grid grid-cols-[1fr_auto_1fr] items-stretch gap-2.5 bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80">
-                      {/* Bên Có */}
-                      <div className="space-y-2 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] uppercase font-bold text-emerald-400">
-                            Có ({offerList.length})
-                          </span>
-                          <span className="text-[10px] text-emerald-300/80 font-medium">
-                            ~{calculateTotalValue(offerList)}
-                          </span>
-                        </div>
-                        <div className="space-y-1.5">
-                          {offerList.map((name, i) => {
-                            const meta = getItemMeta(name);
-                            return (
-                              <div
-                                key={i}
-                                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border ${getBloxFruitRarityCard(meta?.rarity)}`}
-                              >
-                                <FruitIcon item={meta} size="sm" />
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-white truncate">
-                                    {meta.name}
-                                  </p>
-                                  <span
-                                    className={`inline-block text-[9px] px-1.5 rounded border ${meta.badgeColor}`}
-                                  >
-                                    {meta.rarity}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
+    {/* Danh sách tối đa 3 trái đang có */}
+    <div className="space-y-2 flex-1">
+     {offerList.slice(0, 3).map((item, idx) => {
+  const cleanName = String(item).replace(/^Trái\s+/i, "").trim().toLowerCase();
+  const matched =
+    ROBLOX_ITEMS.find(
+      (f) =>
+        f.name.toLowerCase() === cleanName ||
+        f.name.toLowerCase() === String(item).toLowerCase()
+    ) || ({ name: String(item) } as any);
 
-                      <div className="flex items-center justify-center px-1 text-slate-500 font-bold">
-                        ➔
-                      </div>
+  return (
+    <div
+      key={idx}
+      className="flex items-center gap-3 rounded-xl bg-[#27272a]/70 px-3 py-2.5 border border-white/5"
+    >
+      <FruitIcon item={matched} size="sm" />
+      <span className="text-xs font-bold tracking-wide text-white uppercase truncate">
+        {item}
+      </span>
+    </div>
+  );
+})}
 
-                      {/* Bên Cần */}
-                      <div className="space-y-2 min-w-0">
-                        <div className="flex items-center justify-between">
-                          <span className="text-[10px] uppercase font-bold text-amber-400">
-                            Cần ({wantList.length})
-                          </span>
-                          <span className="text-[10px] text-amber-300/80 font-medium">
-                            ~{calculateTotalValue(wantList)}
-                          </span>
-                        </div>
-                        <div className="space-y-1.5">
-                          {wantList.map((name, i) => {
-                            const meta = getItemMeta(name);
-                            return (
-                              <div
-                                key={i}
-                                className={`flex items-center gap-2 px-2 py-1.5 rounded-lg border ${getBloxFruitRarityCard(meta?.rarity)}`}
-                              >
-                                <FruitIcon item={meta} size="sm" />
-                                <div className="min-w-0">
-                                  <p className="text-xs font-semibold text-white truncate">
-                                    {meta.name}
-                                  </p>
-                                  <span
-                                    className={`inline-block text-[9px] px-1.5 rounded border ${meta.badgeColor}`}
-                                  >
-                                    {meta.rarity}
-                                  </span>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
+      {offerList.length > 3 && (
+        <p className="text-xs italic text-slate-400 px-1">
+          +{offerList.length - 3} more items...
+        </p>
+      )}
+    </div>
 
-                    {/* Ghi chú */}
-                    {trade.note && trade.note !== "Không có ghi chú" && (
-                      <p className="text-xs text-slate-300 bg-slate-800/50 px-3 py-2 rounded-lg border-l-2 border-emerald-500">
-                        💬 {trade.note}
-                      </p>
-                    )}
-                  </div>
-                );
+    {/* Footer: Offers */}
+    <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-slate-400">
+      <span>Offers:</span>
+      <span className="text-emerald-400 font-medium">0</span>
+    </div>
+  </div>
+);
               })}
             </div>
           )}
