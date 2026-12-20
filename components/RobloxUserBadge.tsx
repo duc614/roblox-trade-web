@@ -50,9 +50,7 @@ export default function RobloxUserBadge({
     profile?.avatarUrl || profile?.avatar || profile?.imageUrl || "";
   const userId = profile?.userId || profile?.id;
   const displayName = profile?.displayName || username;
-  const profileHref = userId
-    ? `https://www.roblox.com/users/${userId}/profile`
-    : `https://www.roblox.com/search/users?keyword=${encodeURIComponent(username)}`;
+  const profileHref  = `/user/${encodeURIComponent(username)}`;
 
   return (
     <div className="flex items-center justify-between gap-3">
