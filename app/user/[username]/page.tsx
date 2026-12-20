@@ -1,6 +1,7 @@
+import { Suspense } from "react";
 import ProfileHeader from "@/components/ProfileHeader";
 
-export default async function UserProfilePage({
+async function ProfileContent({
   params,
 }: {
   params: Promise<{ username: string }>;
@@ -18,11 +19,33 @@ export default async function UserProfilePage({
   };
 
   return (
-    <main className="min-h-screen bg-[#0f172a] p-6 max-w-6xl mx-auto space-y-6">
+    <>
       <ProfileHeader user={user} />
       <div className="rounded-xl bg-[#18181b] p-5 border border-white/10 text-zinc-400 text-sm">
-        Danh sách kèo của <span className="text-white font-semibold">{user.username}</span> sẽ hiển thị ở đây.
+        Danh sách kèo của{" "}
+        <span className="text-white font-semibold">{user.username}</span> sẽ
+        hiển thị ở đây.
       </div>
+    </>
+  );
+}
+
+export default function UserProfilePage({
+  params,
+}: {
+  params: Promise<{ username: string }>;
+}) {
+  return (
+    <main className="min-h-screen bg-[#0f172a] p-6 max-w-6xl mx-auto space-y-6">
+      <Suspense
+        fallback={
+          <div className="rounded-xl bg-[#18181b] p-5 border border-white/10 text-zinc-400 text-sm">
+            Đang tải hồ sơ...
+          </div>
+        }
+      >
+        <ProfileContent params={params} />
+      </Suspense>
     </main>
   );
 }
