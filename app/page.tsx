@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import { ROBLOX_ITEMS, getItemMeta, calculateTotalValue } from "../data/items";
 import RobloxUserBadge from "../components/RobloxUserBadge";
@@ -286,8 +287,13 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
           );
         })}
       </div>
+      
       {/* Header */}
-      <header className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
+      
+      <header
+
+      
+      className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
@@ -350,6 +356,12 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
                 Xác minh Discord
               </a>
             )}
+            <Link
+            href="/auth"
+            className="rounded-lg bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 text-sm font-medium text-white transition"
+          >
+            Đăng nhập / Đăng ký
+          </Link>
           </div>
         </div>
       </header>
