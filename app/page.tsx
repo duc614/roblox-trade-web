@@ -90,6 +90,17 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [rarityFilter, setRarityFilter] = useState<string>("ALL");
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [notice, setNotice] = useState<{
+  type: "error" | "success";
+  message: string;
+} | null>(null);
+
+const showNotice = (message: string, type: "error" | "success" = "error") => {
+  setNotice({ message, type });
+  setTimeout(() => {
+    setNotice(null);
+  }, 4000);
+};
   const [verifiedDiscord, setVerifiedDiscord] = useState<VerifiedDiscord | null>(null);
 const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
   const [now, setNow] = useState<number>(0);
@@ -180,11 +191,13 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
   const handlePostTrade = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim()) {
-      return alert("Vui lòng nhập tên tài khoản Roblox của bạn!");
+      showNotice("Vui lòng nhập tên tài khoản Roblox của bạn!", "error");
+return;
     }
     if (offeringItems.length === 0) {
-  return alert("Vui lòng chọn ít nhất 1 vật phẩm ở bên TÔI CÓ!");
-}
+      showNotice("Vui lòng chọn ít nhất 1 vật phẩm ở bên TÔI CÓ!", "error");
+      return;
+    }
 
     setSubmitting(true);
     const { error } = await supabase.from("trades").insert([
@@ -200,11 +213,13 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
     setSubmitting(false);
 
     if (error) {
-      alert("Lỗi khi đăng bài: " + error.message);
-    } else {
-      setNote("");
-      fetchTrades();
-    }
+  
+  showNotice(error.message, "error");
+} else {
+  showNotice("Đăng kèo trao đổi thành công!", "success");
+  setNote("");
+  fetchTrades();
+}
   };
 
   const handleCopyUsername = (id: number, name: string) => {
