@@ -476,9 +476,11 @@ return;
             </div>
 
             {/* Bàn Trade 4 ô Offering <-> 4 ô Wanting */}
-            <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-4 items-center">
+           <div className="flex justify-center">
+  
               {/* Cột Offering */}
-              <div className="p-4 rounded-2xl bg-cyan-950/25 border border-cyan-500/35">
+<div className="w-full max-w-xl p-4 rounded-2xl bg-cyan-950/25 border border-cyan-500/30 space-y-3">
+              
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
                     Tôi có ({offeringItems.length}/4)
@@ -526,78 +528,6 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
                           setPickerRarity("ALL");
                         }}
                         className="h-[52px] rounded-xl border border-dashed border-emerald-500/30 hover:border-emerald-400 hover:bg-emerald-500/10 text-emerald-400/80 hover:text-emerald-300 text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
-                      >
-                        + Thêm trái
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Nút đảo chiều 2 bên */}
-              <button
-                type="button"
-                title="Đảo chiều 2 bên"
-                onClick={() => {
-                  const temp = [...offeringItems];
-                  setOfferingItems([...wantingItems]);
-                  setWantingItems(temp);
-                }}
-                className="mx-auto w-10 h-10 rounded-full bg-slate-800/90 text-slate-300 flex items-center justify-center border border-slate-700 hover:border-cyan-400/70 hover:text-cyan-300 transition-all active:rotate-180 duration-300"
-      >
-              
-                ⇄
-              </button>
-
-              {/* Cột Wanting */}
-              <div className="p-4 rounded-2xl bg-amber-950/20 border border-amber-500/25 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-400">
-                    Tôi muốn đổi ({wantingItems.length}/4)
-                  </span>
-                  <span className="text-xs font-semibold text-amber-300 bg-amber-500/15 px-2.5 py-0.5 rounded-full">
-                    Tổng Value: ~{calculateTotalValue(wantingItems)}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2.5">
-                  {[0, 1, 2, 3].map((slotIdx) => {
-                    const itemName = wantingItems[slotIdx];
-                    if (itemName) {
-                      const meta = getItemMeta(itemName);
-                      return (
-                        <div
-                          key={slotIdx}
-           className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFruitRarityCard(meta?.rarity)}`}
-                        >
-                          <FruitIcon item={meta} size="sm" />
-                          <div className="min-w-0 pr-4">
-                            <p className="text-xs font-bold text-white truncate">
-                              {meta.name}
-                            </p>
-                            <p className="text-[10px] text-slate-400">
-                              {meta.value}
-                            </p>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveItem("wanting", slotIdx)}
-                            className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-slate-800 hover:bg-rose-500 text-slate-400 hover:text-white text-xs flex items-center justify-center transition cursor-pointer"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      );
-                    }
-                    return (
-                      <button
-                        key={slotIdx}
-                        type="button"
-                        onClick={() => {
-                          setPickerSide("wanting");
-                          setPickerRarity("ALL");
-                        }}
-                        className="h-[52px] rounded-xl border border-dashed border-amber-500/30 hover:border-amber-400 hover:bg-amber-500/10 text-amber-400/80 hover:text-amber-300 text-xs font-medium flex items-center justify-center gap-1 transition cursor-pointer"
                       >
                         + Thêm trái
                       </button>
