@@ -29,18 +29,18 @@ export default function AuthPage() {
         }
 
         const { data, error } = await supabase.auth.signUp({
-          email,
-          password,
-        });
+  email,
+  password,
+  options: {
+    data: {
+      username: cleanUsername,
+    },
+  },
+});
         if (error) throw error;
 
         if (data.user) {
-          const { error: profileError } = await supabase.from("profiles").insert({
-            id: data.user.id,
-            username: cleanUsername,
-            roblox_id: robloxId.trim() || null,
-          });
-          if (profileError) throw profileError;
+          
           if (!data.session) {
   setMessage(
     "Đăng ký thành công! Vui lòng mở email (cả mục Spam) và bấm nút Xác nhận Email trước khi đăng nhập."
