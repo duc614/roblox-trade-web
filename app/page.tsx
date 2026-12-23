@@ -1,4 +1,5 @@
 "use client";
+import ChatBox from "@/components/ChatBox";
 import RobloxAvatar from "../components/RobloxAvatar";
 import { useState, useEffect } from "react";
 import Link from "next/link";
@@ -479,7 +480,7 @@ return;
            <div className="flex justify-center">
   
               {/* Cột Offering */}
-<div className="w-full max-w-xl p-4 rounded-2xl bg-cyan-950/25 border border-cyan-500/30 space-y-3">
+<div className="w-full p-4 rounded-2xl bg-cyan-950/25 border ...">
               
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
@@ -758,6 +759,9 @@ className={`relative flex items-center gap-2 p-2 rounded-xl border ${getBloxFrui
           </div>
         </div>
       )}
+      {currentUser?.username && (
+  <ChatBox currentUsername={currentUser.username} />
+)}
     </div>
   );
 }

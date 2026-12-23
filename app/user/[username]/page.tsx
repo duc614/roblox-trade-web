@@ -1,4 +1,6 @@
 import Link from "next/link";
+import ProfileChatWrapper from "@/components/ProfileChatWrapper";
+import ChatBox from "@/components/ChatBox";
 import { Suspense } from "react";
 import { createClient } from "@supabase/supabase-js";
 import ProfileHeader from "@/components/ProfileHeader";
@@ -107,8 +109,9 @@ async function ProfileContent({
           </div>
         )}
       </div>
-    </>
-  );
+    <ProfileChatWrapper targetUsername={user.username} />
+  </>
+);
 }
 
 export default function UserProfilePage({

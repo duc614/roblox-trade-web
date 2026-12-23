@@ -41,6 +41,12 @@ export default function AuthPage() {
             roblox_id: robloxId.trim() || null,
           });
           if (profileError) throw profileError;
+          if (!data.session) {
+  setMessage(
+    "Đăng ký thành công! Vui lòng mở email (cả mục Spam) và bấm nút Xác nhận Email trước khi đăng nhập."
+  );
+  return;
+}
 
           setMessage("Đăng ký thành công! Đang chuyển tới hồ sơ...");
           router.push(`/user/${encodeURIComponent(cleanUsername)}`);
@@ -50,7 +56,14 @@ export default function AuthPage() {
           email,
           password,
         });
-        if (error) throw error;
+       if (error) {
+  if (error.message.includes("Email not confirmed")) {
+    throw new Error(
+      "Email của bạn chưa được xác minh. Vui lòng kiểm tra hộp thư (hoặc mục Spam) và bấm link xác nhận!"
+    );
+  }
+  throw error;
+}
 
         const { data: profile } = await supabase
           .from("profiles")
