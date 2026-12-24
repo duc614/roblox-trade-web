@@ -29,14 +29,15 @@ export default function AuthPage() {
         }
 
         const { data, error } = await supabase.auth.signUp({
-  email,
-  password,
-  options: {
-    data: {
-      username: cleanUsername,
-    },
-  },
-});
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/user/${encodeURIComponent(cleanUsername)}`,
+          data: {
+            username: cleanUsername,
+          },
+        },
+      });
         if (error) throw error;
 
         if (data.user) {
