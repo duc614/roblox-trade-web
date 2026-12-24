@@ -210,7 +210,11 @@ return;
       );
       const checkData = await checkRes.json();
 
-      if (!checkRes.ok || checkData.error) {
+      if (
+        !checkRes.ok ||
+        checkData.error ||
+        (!checkData.id && !checkData.userId && !checkData.user?.id)
+      ) {
         showNotice("Tài khoản Roblox này không tồn tại! Vui lòng kiểm tra lại.", "error");
         setSubmitting(false);
         return;
