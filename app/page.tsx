@@ -201,6 +201,26 @@ return;
     }
 
     setSubmitting(true);
+    setSubmitting(true);
+
+    // Kiểm tra tài khoản Roblox có tồn tại thật không
+    try {
+      const checkRes = await fetch(
+        `/api/roblox-user?username=${encodeURIComponent(username.trim())}`
+      );
+      const checkData = await checkRes.json();
+
+      if (!checkRes.ok || checkData.error) {
+        showNotice("Tài khoản Roblox này không tồn tại! Vui lòng kiểm tra lại.", "error");
+        setSubmitting(false);
+        return;
+      }
+    } catch {
+      showNotice("Không thể kiểm tra tài khoản Roblox lúc này. Vui lòng thử lại!", "error");
+      setSubmitting(false);
+      return;
+    }
+
     const { error } = await supabase.from("trades").insert([
       {
         username: username.trim(),
