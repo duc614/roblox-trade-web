@@ -10,7 +10,13 @@ import FruitIcon from "../components/FruitIcon";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+  {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+    },
+  }
 );
 
 interface Trade {
@@ -108,22 +114,38 @@ const OFFER_TTL_MS = 60 * 60 * 1000; // 1 tiếng
   const [currentUser, setCurrentUser] = useState<{ id: string; username: string } | null>(null);
 
   useEffect(() => {
-    const loadUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return;
-
+    const loadProfile = async (userId: string) => {
       const { data: profile } = await supabase
         .from("profiles")
         .select("username")
-        .eq("id", user.id)
+        .eq("id", userId)
         .single();
 
       if (profile?.username) {
-        setCurrentUser({ id: user.id, username: profile.username });
+        setCurrentUser({ id: userId, username: profile.username });
         setUsername(profile.username);
       }
     };
-    loadUser();
+
+    // 1. Lấy phiên đăng nhập đã lưu trong trình duyệt ngay lập tức
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) {
+        loadProfile(session.user.id);
+      }
+    });
+
+    // 2. Tự động cập nhật khi session được làm mới hoặc đăng nhập/đăng xuất
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) {
+        loadProfile(session.user.id);
+      } else {
+        setCurrentUser(null);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
   useEffect(() => {
