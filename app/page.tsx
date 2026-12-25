@@ -381,14 +381,14 @@ return;
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
               <img
-  src="/bloxfruit-logo.jpg"
+  src="/Logo.jpg"
   alt="BloxFruit Trading Hub"
   className="h-10 w-10 rounded-xl object-cover shadow-lg"
 />
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white">
-                Roblox <span className="text-emerald-400">Trade Hub</span>
+                BloxFruit <span className="text-emerald-400">Trading Hub</span>
               </h1>
               <p className="text-xs text-slate-400 hidden sm:block">
                 Sàn trao đổi nhiều vật phẩm (tối đa 4v4)
