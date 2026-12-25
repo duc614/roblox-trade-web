@@ -379,13 +379,13 @@ return;
       className="border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-md sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-              <img
-  src="/Logo.jpg"
-  alt="BloxFruit Trading Hub"
-  className="h-10 w-10 rounded-xl object-cover shadow-lg"
-/>
-            </div>
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl">
+            <img
+              src="/Logo.png"
+              alt="BloxFruit Trading Hub"
+              className="h-full w-full object-contain"
+            />
+          </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white">
                 BloxFruit <span className="text-emerald-400">Trading Hub</span>
