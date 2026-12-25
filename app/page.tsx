@@ -380,19 +380,11 @@ return;
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
-              <svg
-                className="w-6 h-6 text-slate-950"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={2.5}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"
-                />
-              </svg>
+              <img
+  src="/bloxfruit-logo.jpg"
+  alt="BloxFruit Trading Hub"
+  className="h-10 w-10 rounded-xl object-cover shadow-lg"
+/>
             </div>
             <div>
               <h1 className="text-xl font-bold tracking-tight text-white">
